@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 audio3d - a standalone OpenGL 3D spectrum visualizer.
 
