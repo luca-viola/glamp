@@ -131,7 +131,9 @@ the bars are flat (but the scene still sways).
 
 ## Licensing / attribution
 
-The original plugin and the DSP ported here are **GPLv2+**
+The original plugin is **GPLv2-or-later**
 (© 2013 Christophe Budé, John Lindgren, Carlo Bramini; © 2014, 2020 Ariadne
-Conill; based on the XMMS plugin © 1998–2000 Peter Alm et al.; DSP © 2010–2011
-John Lindgren). This reimplementation is distributed under the same GPLv2+.
+Conill; based on the XMMS plugin © 1998–2000 Peter Alm et al.); the DSP it
+builds on is © 2010–2011 John Lindgren. As the original permits "version 2 or
+any later version," this reimplementation is distributed under the **GNU GPL
+version 3** — see [`COPYING`](COPYING).

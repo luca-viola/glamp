@@ -4,7 +4,7 @@ audio3d - a standalone OpenGL 3D spectrum visualizer.
 
 This is a faithful standalone reimplementation of the Audacious "OpenGL
 Spectrum Analyzer" visualization plugin (src/glspectrum and src/qtglspectrum
-in audacious-plugins, GPLv2+). Instead of running inside Audacious it captures
+in audacious-plugins, GPLv2-or-later). Instead of running inside Audacious it captures
 the audio that is *currently playing on the system* (the default sink monitor,
 via PulseAudio/PipeWire) and renders the same 32x32 time x frequency 3D bar
 field - in the spirit of tools like GLava.
@@ -14,7 +14,9 @@ Original plugin: Copyright 2013 Christophe Bude, John Lindgren, Carlo Bramini;
 DSP (FFT / Hamming window / log band scaling) ported from Audacious libaudcore
 (fft.cc, util.cc, visualization.cc), Copyright 2010-2011 John Lindgren.
 
-This port: GPLv2+ to match the original.
+This port is a derivative work of the above (GPLv2-or-later), so under the
+"or any later version" grant it is distributed under the GNU General Public
+License version 3. See the COPYING file.
 """
 
 import argparse
