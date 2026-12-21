@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=audio3d Spectrum
+GenericName=Audio Visualizer
+Comment=OpenGL 3D audio spectrum visualizer of current system audio (Audacious-style)
+Exec=/home/lviola/work/audio-3d/app/audio3d-launch.sh
+Icon=/home/lviola/work/audio-3d/app/audio3d.svg
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=spectrum;visualizer;audio;music;glava;audacious;
+StartupNotify=false
+Actions=TwoD;Overlay;Stereo;
+
+[Desktop Action TwoD]
+Name=Flat 2D spectrum
+Exec=/home/lviola/work/audio-3d/app/audio3d-launch.sh --2d
+
+[Desktop Action Overlay]
+Name=Overlay (borderless, transparent)
+Exec=/home/lviola/work/audio-3d/app/audio3d-launch.sh --overlay --bg-alpha 0.0
+
+[Desktop Action Stereo]
+Name=Stereo (L/R side by side)
+Exec=/home/lviola/work/audio-3d/app/audio3d-launch.sh --stereo

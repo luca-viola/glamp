@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# virtualenv
+app/.venv/
+.venv/
+
+# runtime / temp
+*.tmp
+
+# editor swap/backup files
+*.swp
+*.swo
+*~
+
+# local-only: original Audacious sources kept for reference
+reference/

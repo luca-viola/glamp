@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1b24"/>
+      <stop offset="1" stop-color="#05050a"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded dark background -->
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="url(#bg)"/>
+  <!-- spectrum bars: low freq (red) -> high freq (blue), with peak caps -->
+  <g>
+    <!-- bar: x, height ; color follows red->blue across frequency -->
+    <rect x="20"  y="78" width="12" height="38" rx="2" fill="#ff3b30"/>
+    <rect x="20"  y="70" width="12" height="4"  fill="#ffd9d6"/>
+
+    <rect x="36"  y="56" width="12" height="60" rx="2" fill="#d6356a"/>
+    <rect x="36"  y="48" width="12" height="4"  fill="#f6ccd9"/>
+
+    <rect x="52"  y="40" width="12" height="76" rx="2" fill="#a23bc0"/>
+    <rect x="52"  y="32" width="12" height="4"  fill="#e6ccf2"/>
+
+    <rect x="68"  y="60" width="12" height="56" rx="2" fill="#5a45d6"/>
+    <rect x="68"  y="52" width="12" height="4"  fill="#d2ccf6"/>
+
+    <rect x="84"  y="48" width="12" height="68" rx="2" fill="#2f6ae0"/>
+    <rect x="84"  y="40" width="12" height="4"  fill="#cfdcf9"/>
+
+    <rect x="100" y="72" width="8"  height="44" rx="2" fill="#19a6f0"/>
+    <rect x="100" y="64" width="8"  height="4"  fill="#cdeefc"/>
+  </g>
+</svg>
