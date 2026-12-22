@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 Type=Application
 Version=1.0
-Name=glamp
+Name=GLAmp
 GenericName=Audio Visualizer
 Comment=OpenGL 3D audio spectrum visualizer of current system audio (Audacious-style)
 Exec=/home/lviola/work/audio-3d/app/glamp-launch.sh
