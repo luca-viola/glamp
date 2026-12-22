@@ -741,7 +741,12 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
             verts, cols = state.build_geometry_2d(stereo_on)
 
         fw, fh = glfw.get_framebuffer_size(window)
-        glViewport(0, 0, fw, fh)
+        # Keep the visualization square whatever the window shape: a centered
+        # viewport of side min(fw, fh) letterboxes a rectangular window (the
+        # margins show the background) instead of stretching the graph into a
+        # rectangle. glClear below still fills the whole window background.
+        side = min(fw, fh)
+        glViewport((fw - side) // 2, (fh - side) // 2, side, side)
 
         # --- paintGL ---
         glDisable(GL_BLEND)
