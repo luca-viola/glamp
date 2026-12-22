@@ -570,10 +570,10 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     glfw.window_hint(glfw.ALPHA_BITS, 8)
     # Start in overlay by creating the window ALREADY undecorated, rather than
     # creating it decorated and toggling afterwards. On X11/Mutter, undecorating
-    # a decorated window reflows the title-bar height (~64px) into the content
-    # area, so the content -- and thus the saved height -- grows by that amount
-    # every restart, and the window visibly creeps downward. Born undecorated,
-    # there is no reflow and nothing to accumulate.
+    # a decorated window reflows the title-bar height into the content area, so
+    # the content -- and thus the saved height -- grows by that amount every
+    # restart, and the window visibly creeps downward. Born undecorated, there
+    # is no reflow and nothing to accumulate.
     if overlay:
         glfw.window_hint(glfw.DECORATED, glfw.FALSE)
     if require_gpu:
