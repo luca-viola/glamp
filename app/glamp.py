@@ -528,6 +528,20 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         print("Failed to initialize GLFW", file=sys.stderr)
         return 1
 
+    # Identify the window as "glamp" so the desktop shell maps it to
+    # glamp.desktop and shows the GLAmp icon (not a generic one). GNOME/Wayland
+    # matches the app_id to the .desktop basename; X11 uses the WM class. Must
+    # be set before the window is created; guarded in case a hint is absent.
+    for _hint, _val in (("WAYLAND_APP_ID", "glamp"),
+                        ("X11_CLASS_NAME", "glamp"),
+                        ("X11_INSTANCE_NAME", "glamp")):
+        _h = getattr(glfw, _hint, None)
+        if _h is not None:
+            try:
+                glfw.window_hint_string(_h, _val)
+            except Exception:
+                pass
+
     # Compatibility profile: the plugin uses legacy fixed-function GL.
     glfw.window_hint(glfw.DEPTH_BITS, 24)
     # Per-pixel alpha so the compositor can show the desktop through the window.

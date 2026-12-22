@@ -8,6 +8,7 @@ Comment=OpenGL 3D audio spectrum visualizer of current system audio (Audacious-s
 Exec=/home/lviola/work/audio-3d/app/glamp-launch.sh
 Icon=/home/lviola/work/audio-3d/app/glamp.svg
 Terminal=false
+StartupWMClass=glamp
 Categories=AudioVideo;Audio;Player;
 Keywords=spectrum;visualizer;audio;music;glava;audacious;
 StartupNotify=false
