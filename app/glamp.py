@@ -77,7 +77,7 @@ CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 CONFIG_DEFAULTS = {
     "require_gpu": True, "mode_3d": True, "stereo": False, "overlay": False,
     "bg_alpha": 0.0, "speed": 1.0, "width": 720, "height": 540,
-    "x": None, "y": None,
+    "x": None, "y": None, "x11": False,
 }
 
 
@@ -505,7 +505,7 @@ def _window_visible(glfw, x, y, w, h, min_frac=0.3):
 
 def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
             bg_alpha=0.0, overlay=False, stereo=False, mode_3d=True,
-            x=None, y=None, state_out=None):
+            x=None, y=None, state_out=None, force_x11=False):
     import os
     import glfw
     # Ask NVIDIA's GL to sync buffer swaps to the vertical blank (real vsync
@@ -523,6 +523,24 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         GL_FILL, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT, GL_VERTEX_ARRAY,
         GL_COLOR_ARRAY, GL_FLOAT, GL_QUADS, GL_BLEND,
     )
+
+    # EXPERIMENTAL: run as an X11 (XWayland) client even on a Wayland session.
+    # This does NOT leave Wayland or change the session; it only makes GLFW use
+    # the X11 backend, which -- unlike native Wayland -- lets the app set and
+    # query its own window position, so position (not just size) can be saved
+    # and restored. Must be set before glfw.init(); skipped if X11 is absent.
+    x11_active = False
+    if force_x11:
+        try:
+            if glfw.platform_supported(glfw.PLATFORM_X11):
+                glfw.init_hint(glfw.PLATFORM, glfw.PLATFORM_X11)
+                x11_active = True
+            else:
+                print("Note: --x11 requested but no X11/XWayland available; "
+                      "using the default platform.", file=sys.stderr)
+        except Exception:
+            # Older GLFW without platform selection: ignore, use default.
+            pass
 
     if not glfw.init():
         print("Failed to initialize GLFW", file=sys.stderr)
@@ -751,7 +769,8 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     if state_out is not None:
         state_out.update(require_gpu=require_gpu, mode_3d=mode_3d,
                          stereo=stereo_on, overlay=overlay_on,
-                         bg_alpha=float(bg_alpha), speed=float(speed))
+                         bg_alpha=float(bg_alpha), speed=float(speed),
+                         x11=bool(force_x11))
         try:
             cw, ch = glfw.get_window_size(window)
             state_out["width"], state_out["height"] = int(cw), int(ch)
@@ -855,6 +874,12 @@ def main(argv=None):
     gpu.add_argument("--cpu", dest="require_gpu", action="store_const",
                      const=False,
                      help="Allow/force software (CPU) rendering via llvmpipe.")
+    ap.add_argument("--x11", dest="x11", action=argparse.BooleanOptionalAction,
+                    default=None,
+                    help="EXPERIMENTAL: run as an X11/XWayland client (still on "
+                         "your Wayland session) so window POSITION can be saved "
+                         "and restored, which native Wayland forbids. "
+                         "--no-x11 forces native Wayland.")
     ap.add_argument("--no-remember", action="store_true",
                     help="Do not load or save the remembered configuration "
                          "this run.")
@@ -880,7 +905,7 @@ def main(argv=None):
         return cfg[name] if v is None else v
 
     eff = {k: pick(k) for k in ("require_gpu", "mode_3d", "stereo", "overlay",
-                                "bg_alpha", "speed", "width", "height")}
+                                "bg_alpha", "speed", "width", "height", "x11")}
     eff["x"], eff["y"] = cfg.get("x"), cfg.get("y")
 
     # --cpu: actually force software rendering. On systems where GL is served
@@ -931,7 +956,7 @@ def main(argv=None):
         rc = run_gui(state, audio, eff["width"], eff["height"], eff["speed"],
                      eff["require_gpu"], eff["bg_alpha"], eff["overlay"],
                      eff["stereo"], eff["mode_3d"], eff["x"], eff["y"],
-                     state_out)
+                     state_out, eff["x11"])
         if rc == 0 and not args.no_remember:
             save_config(state_out)
         return rc
