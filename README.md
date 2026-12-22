@@ -1,4 +1,4 @@
-# audio3d — standalone OpenGL 3D spectrum visualizer
+# glamp — standalone OpenGL 3D spectrum visualizer
 
 A standalone Python reimplementation of the **Audacious "OpenGL Spectrum
 Analyzer"** visualization plugin. Instead of running inside Audacious, it
@@ -59,7 +59,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 
-python audio3d.py              # visualize current system audio
+python glamp.py              # visualize current system audio
 ```
 
 Controls:
@@ -73,21 +73,21 @@ Controls:
 ### Options
 
 ```
-python audio3d.py --list-sources     # show capture sources + the detected monitor
-python audio3d.py --source NAME       # capture a specific source (e.g. a mic, or
+python glamp.py --list-sources     # show capture sources + the detected monitor
+python glamp.py --source NAME       # capture a specific source (e.g. a mic, or
                                       #   another sink's .monitor)
-python audio3d.py --rate 48000        # sample rate
-python audio3d.py --bg-alpha 0.0      # transparent background (desktop shows through); 1.0 = solid black
-python audio3d.py --overlay           # start borderless (GLava-style); toggle with 'o'
-python audio3d.py --stereo            # two side-by-side L/R fields; toggle with 's'
-python audio3d.py --2d                # flat GLava-style 2D spectrum (smoothed + peak-hold); switch with 2 / 3
-python audio3d.py --speed 0.5         # scale the 30 Hz cadence (rarely needed; <1 slower, >1 faster)
-python audio3d.py --gpu               # require hardware GL; error out if only software (default)
-python audio3d.py --cpu               # allow/force software (llvmpipe) rendering
-python audio3d.py --no-remember       # don't load or save the remembered config this run
-python audio3d.py --reset-config      # delete the saved config and exit
-python audio3d.py --width 1280 --height 720
-python audio3d.py --selftest          # verify DSP + geometry without a window
+python glamp.py --rate 48000        # sample rate
+python glamp.py --bg-alpha 0.0      # transparent background (desktop shows through); 1.0 = solid black
+python glamp.py --overlay           # start borderless (GLava-style); toggle with 'o'
+python glamp.py --stereo            # two side-by-side L/R fields; toggle with 's'
+python glamp.py --2d                # flat GLava-style 2D spectrum (smoothed + peak-hold); switch with 2 / 3
+python glamp.py --speed 0.5         # scale the 30 Hz cadence (rarely needed; <1 slower, >1 faster)
+python glamp.py --gpu               # require hardware GL; error out if only software (default)
+python glamp.py --cpu               # allow/force software (llvmpipe) rendering
+python glamp.py --no-remember       # don't load or save the remembered config this run
+python glamp.py --reset-config      # delete the saved config and exit
+python glamp.py --width 1280 --height 720
+python glamp.py --selftest          # verify DSP + geometry without a window
 ```
 
 **Speed:** nothing to tune — it runs at the same fixed **30 Hz** Audacious uses
@@ -96,7 +96,7 @@ scroll is smooth and identical out of the box regardless of audio or monitor
 refresh. `--speed` only scales that cadence if you ever want to.
 
 **Remembered settings:** on a clean exit it saves your last setup to
-`~/.config/audio3d/config.json` and restores it next launch — GPU/CPU, 2D/3D,
+`~/.config/glamp/config.json` and restores it next launch — GPU/CPU, 2D/3D,
 stereo/mono, overlay, background opacity, speed, and window size. Any explicit
 flag overrides the saved value for that run (and is then remembered). Use
 `--no-remember` for a one-off that neither loads nor saves, or `--reset-config`

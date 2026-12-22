@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-audio3d - a standalone OpenGL 3D spectrum visualizer.
+glamp - a standalone OpenGL 3D spectrum visualizer.
 
 This is a faithful standalone reimplementation of the Audacious "OpenGL
 Spectrum Analyzer" visualization plugin (src/glspectrum and src/qtglspectrum
@@ -70,7 +70,7 @@ PEAK_CAP_H = 0.03       # peak-cap thickness (model units)
 # ----------------------------------------------------------------------------
 CONFIG_DIR = os.path.join(
     os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")),
-    "audio3d")
+    "glamp")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 
 # Keys persisted between runs, with built-in defaults.
@@ -551,7 +551,7 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         except Exception:
             pass
     window = glfw.create_window(width, height,
-                                "audio3d - OpenGL Spectrum Analyzer", None, None)
+                                "glamp - OpenGL Spectrum Analyzer", None, None)
     if not window:
         glfw.terminate()
         print("Failed to create window", file=sys.stderr)
