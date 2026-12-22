@@ -77,7 +77,7 @@ CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 CONFIG_DEFAULTS = {
     "require_gpu": True, "mode_3d": True, "stereo": False, "overlay": False,
     "bg_alpha": 0.0, "speed": 1.0, "width": 720, "height": 540,
-    "x": None, "y": None, "x11": True,
+    "x": None, "y": None, "x11": True, "atop": False,
 }
 
 
@@ -505,7 +505,7 @@ def _window_visible(glfw, x, y, w, h, min_frac=0.3):
 
 def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
             bg_alpha=0.0, overlay=False, stereo=False, mode_3d=True,
-            x=None, y=None, state_out=None, force_x11=False):
+            x=None, y=None, state_out=None, force_x11=False, atop=False):
     import os
     import glfw
     # Ask NVIDIA's GL to sync buffer swaps to the vertical blank (real vsync
@@ -572,6 +572,11 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     # is no reflow and nothing to accumulate.
     if overlay:
         glfw.window_hint(glfw.DECORATED, glfw.FALSE)
+    if atop:
+        # Always-on-top: GLFW_FLOATING sets _NET_WM_STATE_ABOVE, which the WM
+        # honors for X11/XWayland windows (the default here). It is a no-op on
+        # native Wayland, which does not let a client force its stacking order.
+        glfw.window_hint(glfw.FLOATING, glfw.TRUE)
     if require_gpu:
         # Prefer the platform's native GL (GLX/WGL) over GLFW's EGL default:
         # on NVIDIA/X11 the EGL path is what tends to land on Mesa/llvmpipe.
@@ -689,6 +694,18 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     # no decoration toggle (hence no size reflow) is needed at startup.
     overlay_on = bool(overlay)
     o_prev = False
+
+    # Always-on-top toggle ('T'). Born floating above when --atop; the attrib
+    # flips _NET_WM_STATE_ABOVE at runtime on X11/XWayland (no-op on Wayland).
+    def set_atop(on):
+        try:
+            glfw.set_window_attrib(window, glfw.FLOATING,
+                                   glfw.TRUE if on else glfw.FALSE)
+        except Exception:
+            pass
+
+    atop_on = bool(atop)
+    t_prev = False
 
     # Restore saved window position, if any and still on-screen. GLFW cannot
     # position windows on Wayland (compositor-controlled), so this is a no-op
@@ -813,6 +830,13 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
             set_overlay(overlay_on)
         o_prev = o_down
 
+        # 'T' toggles always-on-top (X11/XWayland); edge-detected.
+        t_down = glfw.get_key(window, glfw.KEY_T) == glfw.PRESS
+        if t_down and not t_prev:
+            atop_on = not atop_on
+            set_atop(atop_on)
+        t_prev = t_down
+
         # 's' toggles stereo (two side-by-side channels) vs mono; edge-detected.
         s_down = glfw.get_key(window, glfw.KEY_S) == glfw.PRESS
         if s_down and not s_prev:
@@ -838,7 +862,7 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         state_out.update(require_gpu=require_gpu, mode_3d=mode_3d,
                          stereo=stereo_on, overlay=overlay_on,
                          bg_alpha=float(bg_alpha), speed=float(speed),
-                         x11=bool(force_x11))
+                         x11=bool(force_x11), atop=bool(atop_on))
         try:
             cw, ch = glfw.get_window_size(window)
             state_out["width"], state_out["height"] = int(cw), int(ch)
@@ -948,6 +972,11 @@ def main(argv=None):
                          "your Wayland session) so window POSITION can be saved "
                          "and restored, which native Wayland forbids. "
                          "--no-x11 forces native Wayland (no position restore).")
+    ap.add_argument("--atop", dest="atop", action=argparse.BooleanOptionalAction,
+                    default=None,
+                    help="Keep the window always on top of other windows "
+                         "(X11/XWayland only; no-op on native Wayland). Toggle "
+                         "at runtime with 'T'.")
     ap.add_argument("--no-remember", action="store_true",
                     help="Do not load or save the remembered configuration "
                          "this run.")
@@ -973,7 +1002,8 @@ def main(argv=None):
         return cfg[name] if v is None else v
 
     eff = {k: pick(k) for k in ("require_gpu", "mode_3d", "stereo", "overlay",
-                                "bg_alpha", "speed", "width", "height", "x11")}
+                                "bg_alpha", "speed", "width", "height", "x11",
+                                "atop")}
     eff["x"], eff["y"] = cfg.get("x"), cfg.get("y")
 
     # --cpu: actually force software rendering. On systems where GL is served
@@ -1024,7 +1054,7 @@ def main(argv=None):
         rc = run_gui(state, audio, eff["width"], eff["height"], eff["speed"],
                      eff["require_gpu"], eff["bg_alpha"], eff["overlay"],
                      eff["stereo"], eff["mode_3d"], eff["x"], eff["y"],
-                     state_out, eff["x11"])
+                     state_out, eff["x11"], eff["atop"])
         if rc == 0 and not args.no_remember:
             save_config(state_out)
         return rc

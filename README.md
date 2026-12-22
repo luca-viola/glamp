@@ -77,6 +77,7 @@ Controls:
 - **Esc** / close window — quit
 - **`[`** / **`]`** — background more / less transparent (bars stay opaque)
 - **`o`** — toggle overlay (borderless / no title bar); press again to restore
+- **`T`** — toggle always-on-top (X11/XWayland; no-op on native Wayland)
 - **`s`** — toggle stereo (two side-by-side L/R fields) vs mono
 - **`2`** / **`3`** — flat 2D spectrum (GLava-style, smoothed + peak-hold) / 3D field
 
@@ -89,6 +90,7 @@ python glamp.py --source NAME       # capture a specific source (e.g. a mic, or
 python glamp.py --rate 48000        # sample rate
 python glamp.py --bg-alpha 0.0      # transparent background (desktop shows through); 1.0 = solid black
 python glamp.py --overlay           # start borderless (GLava-style); toggle with 'o'
+python glamp.py --atop              # always on top (X11/XWayland only); toggle with 'T'
 python glamp.py --stereo            # two side-by-side L/R fields; toggle with 's'
 python glamp.py --2d                # flat GLava-style 2D spectrum (smoothed + peak-hold); switch with 2 / 3
 python glamp.py --speed 0.5         # scale the 30 Hz cadence (rarely needed; <1 slower, >1 faster)
