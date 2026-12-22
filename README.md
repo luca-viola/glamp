@@ -102,10 +102,16 @@ flag overrides the saved value for that run (and is then remembered). Use
 `--no-remember` for a one-off that neither loads nor saves, or `--reset-config`
 to wipe it. Window **position** is saved/restored too, and is validated against
 the current monitors so a stale position (after a resolution / HiDPI / monitor
-change) is discarded and the window opens in a safe, visible spot — but note
-that **GNOME/Wayland does not let GLFW set or query window position**, so there
-position isn't persisted (the compositor places the window); size and all other
-settings still are.
+change) is discarded and the window opens in a safe, visible spot.
+
+Native Wayland does not let a client set or query its own window position, so
+to make position persistence work the app runs as an **X11/XWayland client by
+default** (`--x11`). This stays on your Wayland session — it does not switch or
+log you out — and GPU rendering, transparency and the desktop-icon association
+all work through it. Pass **`--no-x11`** to use the native Wayland backend
+instead; then only position stops being remembered (size and every other
+setting still are). If X11/XWayland isn't available, it falls back to native
+Wayland automatically.
 
 By default it captures `"$(pactl get-default-sink).monitor"`, i.e. exactly what
 you are hearing. **Play some audio** before (or after) launching — with silence

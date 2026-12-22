@@ -77,7 +77,7 @@ CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 CONFIG_DEFAULTS = {
     "require_gpu": True, "mode_3d": True, "stereo": False, "overlay": False,
     "bg_alpha": 0.0, "speed": 1.0, "width": 720, "height": 540,
-    "x": None, "y": None, "x11": False,
+    "x": None, "y": None, "x11": True,
 }
 
 
@@ -524,11 +524,12 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         GL_COLOR_ARRAY, GL_FLOAT, GL_QUADS, GL_BLEND,
     )
 
-    # EXPERIMENTAL: run as an X11 (XWayland) client even on a Wayland session.
-    # This does NOT leave Wayland or change the session; it only makes GLFW use
-    # the X11 backend, which -- unlike native Wayland -- lets the app set and
-    # query its own window position, so position (not just size) can be saved
-    # and restored. Must be set before glfw.init(); skipped if X11 is absent.
+    # Run as an X11 (XWayland) client even on a Wayland session (the default;
+    # disable with --no-x11). This does NOT leave Wayland or change the session;
+    # it only makes GLFW use the X11 backend, which -- unlike native Wayland --
+    # lets the app set and query its own window position, so position (not just
+    # size) can be saved and restored. Must be set before glfw.init(); skipped
+    # if X11 is absent (then native Wayland is used, without position restore).
     x11_active = False
     if force_x11:
         try:
@@ -876,10 +877,10 @@ def main(argv=None):
                      help="Allow/force software (CPU) rendering via llvmpipe.")
     ap.add_argument("--x11", dest="x11", action=argparse.BooleanOptionalAction,
                     default=None,
-                    help="EXPERIMENTAL: run as an X11/XWayland client (still on "
+                    help="Run as an X11/XWayland client (the default; still on "
                          "your Wayland session) so window POSITION can be saved "
                          "and restored, which native Wayland forbids. "
-                         "--no-x11 forces native Wayland.")
+                         "--no-x11 forces native Wayland (no position restore).")
     ap.add_argument("--no-remember", action="store_true",
                     help="Do not load or save the remembered configuration "
                          "this run.")
