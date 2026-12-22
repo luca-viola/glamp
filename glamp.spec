@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 Name:           glamp
-Version:        0.1.3
+Version:        0.1.4
 Release:        1%{?dist}
 Summary:        Standalone OpenGL 3D audio spectrum visualizer
 
@@ -65,6 +65,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %changelog
+* Mon Dec 22 2025 Luca Viola <25868012+luca-viola@users.noreply.github.com> - 0.1.4-1
+- Apply the square viewport to 3D only; 2D again spreads to the full
+  window width (the flat GLava-style bars use the extra estate).
+
 * Mon Dec 22 2025 Luca Viola <25868012+luca-viola@users.noreply.github.com> - 0.1.3-1
 - Keep the visualization square (centered viewport of min(width,height));
   a rectangular window now letterboxes instead of stretching the graph.
