@@ -513,16 +513,12 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     # the GL context is created. `setdefault` so an explicit env var wins.
     os.environ.setdefault("__GL_SYNC_TO_VBLANK", "1")
     os.environ.setdefault("vblank_mode", "1")  # Mesa equivalent
-    from OpenGL.GL import (
-        glViewport, glMatrixMode, glLoadIdentity, glPushMatrix, glPopMatrix,
-        glFrustum, glOrtho, glTranslatef, glRotatef, glEnable, glDisable, glDepthFunc,
-        glPolygonMode, glClearColor, glClear, glEnableClientState,
-        glDisableClientState, glVertexPointer, glColorPointer, glDrawArrays,
-        glGetString, GL_RENDERER, GL_VENDOR, GL_VERSION,
-        GL_PROJECTION, GL_MODELVIEW, GL_DEPTH_TEST, GL_LESS, GL_FRONT_AND_BACK,
-        GL_FILL, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT, GL_VERTEX_ARRAY,
-        GL_COLOR_ARRAY, GL_FLOAT, GL_QUADS, GL_BLEND,
-    )
+    # NOTE: OpenGL (PyOpenGL) is imported LATER, after the GL context exists, so
+    # we can point PYOPENGL_PLATFORM at the backend GLFW actually used. PyOpenGL
+    # otherwise auto-selects EGL whenever WAYLAND_DISPLAY is set -- even for an
+    # XWayland window whose context is GLX -- and then eglGetCurrentContext()
+    # returns nothing, raising "Attempt to retrieve context when no valid
+    # context" on the first array draw.
 
     # Run as an X11 (XWayland) client even on a Wayland session (the default;
     # disable with --no-x11). This does NOT leave Wayland or change the session;
@@ -598,6 +594,31 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
         print("Failed to create window", file=sys.stderr)
         return 1
     glfw.make_context_current(window)
+
+    # Point PyOpenGL at the SAME backend GLFW used for this context, before
+    # importing it. On a Wayland session PyOpenGL would otherwise default to
+    # EGL, but an X11/XWayland window (the default here) gets a GLX context, and
+    # the mismatch makes PyOpenGL unable to find the current context ("Attempt
+    # to retrieve context when no valid context") on the first array draw --
+    # seen on Asahi/Mesa. Native Wayland and --cpu both use an EGL context.
+    try:
+        _ctx_api = glfw.get_window_attrib(window, glfw.CONTEXT_CREATION_API)
+        _on_wl = glfw.get_platform() == glfw.PLATFORM_WAYLAND
+        _pyogl = "egl" if (_ctx_api == glfw.EGL_CONTEXT_API or _on_wl) else "glx"
+        os.environ.setdefault("PYOPENGL_PLATFORM", _pyogl)
+    except Exception:
+        pass
+
+    from OpenGL.GL import (
+        glViewport, glMatrixMode, glLoadIdentity, glPushMatrix, glPopMatrix,
+        glFrustum, glOrtho, glTranslatef, glRotatef, glEnable, glDisable, glDepthFunc,
+        glPolygonMode, glClearColor, glClear, glEnableClientState,
+        glDisableClientState, glVertexPointer, glColorPointer, glDrawArrays,
+        glGetString, GL_RENDERER, GL_VENDOR, GL_VERSION,
+        GL_PROJECTION, GL_MODELVIEW, GL_DEPTH_TEST, GL_LESS, GL_FRONT_AND_BACK,
+        GL_FILL, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT, GL_VERTEX_ARRAY,
+        GL_COLOR_ARRAY, GL_FLOAT, GL_QUADS, GL_BLEND,
+    )
 
     # Report what we actually got, and honor the user's choice.
     renderer = (glGetString(GL_RENDERER) or b"").decode("latin-1", "replace")
