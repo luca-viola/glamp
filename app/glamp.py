@@ -568,6 +568,14 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     # the bars are drawn with alpha = 1, so they stay fully opaque.
     glfw.window_hint(glfw.TRANSPARENT_FRAMEBUFFER, glfw.TRUE)
     glfw.window_hint(glfw.ALPHA_BITS, 8)
+    # Start in overlay by creating the window ALREADY undecorated, rather than
+    # creating it decorated and toggling afterwards. On X11/Mutter, undecorating
+    # a decorated window reflows the title-bar height (~64px) into the content
+    # area, so the content -- and thus the saved height -- grows by that amount
+    # every restart, and the window visibly creeps downward. Born undecorated,
+    # there is no reflow and nothing to accumulate.
+    if overlay:
+        glfw.window_hint(glfw.DECORATED, glfw.FALSE)
     if require_gpu:
         # Prefer the platform's native GL (GLX/WGL) over GLFW's EGL default:
         # on NVIDIA/X11 the EGL path is what tends to land on Mesa/llvmpipe.
@@ -645,14 +653,20 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     # GNOME/Wayland does not allow it via GLFW, so we don't fake it.
     def set_overlay(on):
         try:
+            # Preserve the CONTENT size across the decoration change. Toggling
+            # DECORATED on X11/Mutter otherwise reflows the title-bar height in
+            # or out of the content area, which (saved and restored) would make
+            # the window drift/grow on every restart.
+            cw, ch = glfw.get_window_size(window)
             glfw.set_window_attrib(window, glfw.DECORATED,
                                    glfw.FALSE if on else glfw.TRUE)
+            glfw.set_window_size(window, cw, ch)
         except Exception:
             pass
 
+    # The window was already created undecorated above when overlay is on, so
+    # no decoration toggle (hence no size reflow) is needed at startup.
     overlay_on = bool(overlay)
-    if overlay_on:
-        set_overlay(True)
     o_prev = False
 
     # Restore saved window position, if any and still on-screen. GLFW cannot
