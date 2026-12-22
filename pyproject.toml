@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glamp"
+version = "0.1.0"
+description = "Standalone OpenGL 3D audio spectrum visualizer of the current system audio (Audacious-style)"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Luca Viola" }]
+keywords = ["spectrum", "visualizer", "audio", "opengl", "glava", "audacious"]
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Environment :: X11 Applications",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+    "numpy",
+    "glfw",
+    "PyOpenGL",
+]
+
+[project.urls]
+Homepage = "https://github.com/luca-viola/glamp"
+
+# The command users get on their PATH: `glamp [options]` / `glamp --help`.
+[project.scripts]
+glamp = "glamp:main"
+
+# The app is a single top-level module living in app/glamp.py.
+[tool.setuptools]
+py-modules = ["glamp"]
+
+[tool.setuptools.package-dir]
+"" = "app"

@@ -16,3 +16,9 @@ app/.venv/
 
 # local-only: original Audacious sources kept for reference
 reference/
+/build/
+/dist/
+*.egg-info/
+*.whl
+/rpmbuild/
+*.rpm

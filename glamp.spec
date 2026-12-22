@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+Name:           glamp
+Version:        0.1.0
+Release:        1%{?dist}
+Summary:        Standalone OpenGL 3D audio spectrum visualizer
+
+License:        GPL-3.0-or-later
+URL:            https://github.com/luca-viola/glamp
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+
+BuildArch:      noarch
+BuildRequires:  python3-devel
+BuildRequires:  desktop-file-utils
+
+# parec (from pulseaudio-utils) is used at runtime to capture system audio;
+# it is not a Python dependency, so require it explicitly. The Python deps
+# (numpy, glfw, PyOpenGL) are generated automatically from the wheel metadata,
+# but are listed here too for clarity and robustness.
+Requires:       pulseaudio-utils
+Requires:       python3-numpy
+Requires:       python3-glfw
+Requires:       python3-pyopengl
+
+%description
+GLAmp is a standalone reimplementation of the Audacious "OpenGL Spectrum
+Analyzer" visualization. It captures the current system audio (the default
+sink's monitor) and renders a real-time 3D or 2D spectrum, with borderless
+overlay, stereo, transparency and GPU/CPU render options. It remembers the
+last window size, position and settings between runs.
+
+Run `glamp --help` for all options.
+
+%prep
+%autosetup -n %{name}-%{version}
+
+%generate_buildrequires
+# -R: don't pull runtime deps into the build root (packaging a pure-Python
+# module needs none of them to build). Runtime Requires are still generated
+# automatically from the installed wheel metadata.
+%pyproject_buildrequires -R
+
+%build
+%pyproject_wheel
+
+%install
+%pyproject_install
+
+desktop-file-install \
+    --dir=%{buildroot}%{_datadir}/applications \
+    packaging/%{name}.desktop
+install -Dm0644 app/%{name}.svg \
+    %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
+
+%files
+%license COPYING
+%doc README.md
+%{_bindir}/%{name}
+%{python3_sitelib}/%{name}.py
+%{python3_sitelib}/__pycache__/%{name}.cpython-*.pyc
+%{python3_sitelib}/%{name}-%{version}.dist-info/
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+
+%changelog
+* Mon Dec 22 2025 Luca Viola <25868012+luca-viola@users.noreply.github.com> - 0.1.0-1
+- Initial package
