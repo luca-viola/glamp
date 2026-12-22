@@ -702,7 +702,30 @@ def run_gui(state, audio, width=720, height=540, speed=1.0, require_gpu=True,
     if (not on_wayland) and x is not None and y is not None:
         ww, wh = glfw.get_window_size(window)
         if _window_visible(glfw, x, y, ww, wh):
-            glfw.set_window_pos(window, int(x), int(y))
+            tx, ty = int(x), int(y)
+            # Self-correcting restore: some X11 WMs (seen on Asahi/Mutter) place
+            # the window a constant offset off the requested content origin -- a
+            # window that was moved interactively reports its position frame-
+            # relative, while set_window_pos places the content top-left -- so it
+            # reopens shifted (e.g. a little higher) from where it was saved.
+            # Apply the move, let the WM map/settle, read the realized position,
+            # and nudge by the measured delta until they agree. Fully dynamic (no
+            # assumed frame size) and a no-op where set/get already match.
+            req_x, req_y = tx, ty
+            for _ in range(3):
+                glfw.set_window_pos(window, req_x, req_y)
+                for _ in range(8):
+                    glfw.poll_events()
+                    time.sleep(0.01)
+                try:
+                    gx, gy = glfw.get_window_pos(window)
+                except Exception:
+                    break
+                dx, dy = tx - gx, ty - gy
+                if dx == 0 and dy == 0:
+                    break
+                req_x += dx
+                req_y += dy
 
     while not glfw.window_should_close(window):
         # one render_freq-equivalent step (mono: averaged; stereo: L and R)

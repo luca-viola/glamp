@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 Name:           glamp
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Standalone OpenGL 3D audio spectrum visualizer
 
@@ -65,6 +65,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %changelog
+* Mon Dec 22 2025 Luca Viola <25868012+luca-viola@users.noreply.github.com> - 0.1.2-1
+- Self-correcting window-position restore: read back the realized position and
+  nudge by the measured delta, cancelling a constant frame offset some X11 WMs
+  apply (window reopened slightly higher than saved on Asahi/Mutter). Dynamic,
+  no assumed frame size, and a no-op where set/get already agree.
+
 * Mon Dec 22 2025 Luca Viola <25868012+luca-viola@users.noreply.github.com> - 0.1.1-1
 - Match PyOpenGL's backend (GLX/EGL) to the GL context GLFW creates, fixing
   "Attempt to retrieve context when no valid context" on Wayland sessions

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glamp"
-version = "0.1.1"
+version = "0.1.2"
 description = "Standalone OpenGL 3D audio spectrum visualizer of the current system audio (Audacious-style)"
 readme = "README.md"
 requires-python = ">=3.9"
