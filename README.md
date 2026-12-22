@@ -6,6 +6,16 @@ captures whatever audio is **currently playing on your system** (the default
 audio sink's monitor, via PulseAudio/PipeWire) and renders the same rotating
 32×32 time×frequency 3D bar field — in the spirit of [GLava](https://github.com/jarcode-foss/glava).
 
+<p align="center">
+  <img src="screenshots/3d-mono.png" alt="GLAmp — 3D field (mono)" width="420"><br>
+  <em>3D field — mono</em>
+</p>
+
+<p align="center">
+  <img src="screenshots/2d-stereo.png" alt="GLAmp — 2D spectrum (stereo)" width="820"><br>
+  <em>2D spectrum — stereo, the two channels side by side</em>
+</p>
+
 ```
 ┌ frequency (left→right) ─────────┐
 │  a field of coloured 3D bars     │   newer ──┐
